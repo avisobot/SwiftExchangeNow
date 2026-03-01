@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SwiftExchange BD – Dollar Sell করুন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e1a;--bg2:#111827;--bg3:#1a2235;
+  --accent:#00d4aa;--accent2:#f7c948;--danger:#ff4d6d;
+  --text:#e8eaf0;--text-muted:#8892a4;
+  --border:rgba(255,255,255,0.08);--card-bg:rgba(255,255,255,0.04);
+  --glow:0 0 30px rgba(0,212,170,0.15);--radius:14px;
+  --font:'Hind Siliguri',sans-serif;--font-head:'Syne',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.6;overflow-x:hidden}
+
+/* PARTICLES */
+.particles{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+.particle{position:absolute;width:2px;height:2px;background:var(--accent);border-radius:50%;animation:float linear infinite;opacity:0}
+@keyframes float{0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:.5}90%{opacity:.15}100%{transform:translateY(-10vh);opacity:0}}
+
+/* NAVBAR */
+.navbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:rgba(10,14,26,0.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.logo{font-family:var(--font-head);font-size:1.4rem;font-weight:800;color:#fff;letter-spacing:-.5px}
+.logo span{color:var(--accent)}
+.nav-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.status-badge{display:flex;align-items:center;gap:6px;background:var(--card-bg);border:1px solid var(--border);padding:5px 14px;border-radius:100px;font-size:.8rem}
+.dot{width:8px;height:8px;border-radius:50%;background:#555;flex-shrink:0}
+.dot.open{background:var(--accent);box-shadow:0 0 8px var(--accent);animation:pulse 1.5s infinite}
+.dot.closed{background:var(--danger)}
+.dot.soon{background:var(--accent2)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* BUTTONS */
+.btn-primary{background:var(--accent);color:#0a0e1a;border:none;padding:8px 18px;border-radius:8px;cursor:pointer;font-weight:700;font-family:var(--font);font-size:.88rem;transition:.2s}
+.btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--accent);border:1.5px solid var(--accent);padding:7px 16px;border-radius:8px;cursor:pointer;font-weight:600;font-family:var(--font);font-size:.88rem;transition:.2s}
+.btn-outline:hover{background:rgba(0,212,170,0.1)}
+.btn-outline-sm{background:transparent;color:var(--text-muted);border:1px solid var(--border);padding:5px 12px;border-radius:6px;cursor:pointer;font-family:var(--font);font-size:.8rem}
+
+/* USER BAR */
+.user-bar{display:flex;align-items:center;justify-content:center;gap:14px;background:rgba(0,212,170,0.07);border-bottom:1px solid rgba(0,212,170,0.15);padding:8px 20px;font-size:.88rem}
+
+/* HERO */
+.hero{position:relative;z-index:1;text-align:center;padding:80px 20px 60px}
+.hero-tag{display:inline-block;background:rgba(0,212,170,0.1);border:1px solid rgba(0,212,170,0.25);color:var(--accent);padding:6px 18px;border-radius:100px;font-size:.82rem;margin-bottom:24px;letter-spacing:.03em}
+.hero h1{font-family:var(--font-head);font-size:clamp(2.2rem,6vw,3.8rem);font-weight:800;line-height:1.15;margin-bottom:14px}
+.accent{color:var(--accent);text-shadow:0 0 40px rgba(0,212,170,0.35)}
+.hero-sub{color:var(--text-muted);font-size:1.05rem;margin-bottom:36px}
+.rate-card-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:34px}
+.rate-card{background:var(--card-bg);border:1px solid var(--border);padding:16px 24px;border-radius:var(--radius);min-width:140px;transition:.3s}
+.rate-card:hover{border-color:var(--accent);box-shadow:var(--glow)}
+.rate-card.highlight{border-color:var(--accent);background:rgba(0,212,170,0.06)}
+.rate-label{font-size:.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
+.rate-val{font-size:1.05rem;font-weight:700}
+.btn-hero{background:linear-gradient(135deg,var(--accent),#00b890);color:#0a0e1a;border:none;padding:14px 38px;border-radius:12px;font-size:1.05rem;font-weight:700;cursor:pointer;font-family:var(--font);box-shadow:0 8px 28px rgba(0,212,170,0.28);transition:.3s}
+.btn-hero:hover{transform:translateY(-3px);box-shadow:0 12px 38px rgba(0,212,170,0.4)}
+
+/* HOURS BANNER */
+.hours-banner{position:relative;z-index:1;padding:13px 20px;text-align:center;border-top:1px solid var(--border);border-bottom:1px solid var(--border);transition:.4s}
+.hours-banner.open-state{background:rgba(0,212,170,0.07)}
+.hours-banner.closed-state{background:rgba(255,77,109,0.06)}
+.hours-banner.soon-state{background:rgba(247,201,72,0.07)}
+.hours-inner{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.live-clock{font-family:monospace;font-size:.88rem;color:var(--accent);background:rgba(0,0,0,0.3);padding:3px 10px;border-radius:6px}
+
+/* ABOUT SECTION */
+.about-section{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:60px 20px}
+.section-title{text-align:center;margin-bottom:36px}
+.section-title h2{font-family:var(--font-head);font-size:1.75rem;margin-bottom:8px}
+.section-title p{color:var(--text-muted)}
+.about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-bottom:44px}
+.about-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:22px;transition:.3s}
+.about-card:hover{border-color:var(--accent);box-shadow:var(--glow);transform:translateY(-3px)}
+.about-icon{font-size:1.9rem;margin-bottom:10px}
+.about-card h3{font-family:var(--font-head);font-size:1rem;margin-bottom:8px}
+.about-card p{color:var(--text-muted);font-size:.88rem;line-height:1.75}
+.about-card strong{color:var(--accent)}
+.how-it-works{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:30px;text-align:center}
+.how-it-works h3{font-family:var(--font-head);font-size:1.15rem;margin-bottom:26px}
+.steps-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+.hw-step{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:105px}
+.hw-num{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#00b890);color:#0a0e1a;font-weight:800;font-size:.95rem;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,212,170,0.3)}
+.hw-text{font-size:.8rem;color:var(--text-muted);text-align:center;max-width:100px}
+.hw-arrow{font-size:1.2rem;color:var(--accent);opacity:.4}
+
+/* EXCHANGE SECTION */
+.exchange-section{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:40px 20px 60px}
+.exchange-layout{display:grid;grid-template-columns:1fr 1.5fr;gap:24px;align-items:start}
+.ltc-address-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:22px;position:sticky;top:80px}
+.ltc-badge{background:rgba(0,212,170,0.1);color:var(--accent);font-size:.75rem;font-weight:700;padding:4px 12px;border-radius:100px;display:inline-block;margin-bottom:12px;letter-spacing:.05em;text-transform:uppercase}
+.ltc-addr{background:rgba(0,0,0,0.4);border:1px solid var(--border);padding:11px;border-radius:8px;font-family:monospace;font-size:.75rem;word-break:break-all;margin-bottom:11px;line-height:1.6}
+.copy-btn{width:100%;background:var(--accent);color:#0a0e1a;border:none;padding:10px;border-radius:8px;font-weight:700;cursor:pointer;font-family:var(--font);transition:.2s;margin-bottom:14px}
+.copy-btn:hover{filter:brightness(1.1)}
+.ltc-steps{margin-bottom:13px}
+.step{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--border);font-size:.85rem}
+.step:last-child{border-bottom:none}
+.step-num{width:22px;height:22px;border-radius:50%;background:var(--accent);color:#0a0e1a;font-weight:700;font-size:.72rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ltc-note{background:rgba(255,77,109,0.08);border:1px solid rgba(255,77,109,0.2);border-radius:8px;padding:9px 13px;font-size:.8rem;color:#ff8fa3}
+
+/* FORM */
+.exchange-form{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:26px}
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-weight:600;margin-bottom:7px;font-size:.9rem}
+.form-group input{width:100%;background:rgba(0,0,0,0.3);border:1.5px solid var(--border);color:var(--text);padding:11px 15px;border-radius:10px;font-size:.93rem;font-family:var(--font);transition:.2s}
+.form-group input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,170,0.1)}
+.form-group input::placeholder{color:var(--text-muted)}
+.taka-preview{margin-top:5px;font-size:.84rem;color:var(--accent);font-weight:600;min-height:20px}
+.error-msg{color:var(--danger);font-size:.8rem;margin-top:4px;min-height:16px}
+.help-icon{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;background:rgba(247,201,72,0.12);color:var(--accent2);font-size:.68rem;cursor:pointer;margin-left:5px;border:1px solid rgba(247,201,72,0.3);vertical-align:middle;transition:.2s;user-select:none;font-style:normal}
+.help-icon:hover{background:rgba(247,201,72,0.28);transform:scale(1.15)}
+.upload-area{border:2px dashed var(--border);border-radius:10px;padding:26px 18px;text-align:center;cursor:pointer;transition:.3s}
+.upload-area:hover{border-color:var(--accent);background:rgba(0,212,170,0.03)}
+.upload-icon{font-size:1.9rem;margin-bottom:7px}
+.upload-text{font-weight:600;margin-bottom:3px;font-size:.92rem}
+.upload-sub{color:var(--text-muted);font-size:.8rem}
+.img-preview-wrap{position:relative;margin-top:11px}
+.img-preview-wrap img{width:100%;max-height:190px;object-fit:contain;border-radius:8px;border:1px solid var(--border)}
+.remove-img{position:absolute;top:7px;right:7px;background:var(--danger);color:#fff;border:none;border-radius:6px;padding:4px 9px;cursor:pointer;font-size:.76rem}
+.btn-submit{width:100%;background:linear-gradient(135deg,var(--accent),#00b890);color:#0a0e1a;border:none;padding:13px;border-radius:10px;font-size:.98rem;font-weight:700;cursor:pointer;font-family:var(--font);transition:.3s;margin-top:4px}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,212,170,0.3)}
+.btn-submit:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* TUTORIAL */
+.tutorial-section{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:20px 20px 60px}
+.video-wrap{position:relative;padding-bottom:56.25%;background:#000;border-radius:var(--radius);overflow:hidden;margin-bottom:12px}
+.video-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.video-note{text-align:center;color:var(--text-muted);font-size:.88rem;padding:0 16px}
+
+/* PARTNER */
+.partner-section{position:relative;z-index:1;background:linear-gradient(135deg,rgba(247,201,72,0.05),rgba(0,212,170,0.03));border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:38px 20px;text-align:center}
+.partner-inner{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;margin-bottom:22px}
+.partner-text h3{font-family:var(--font-head);font-size:1.2rem;margin-bottom:5px}
+.partner-text p{color:var(--text-muted);font-size:.92rem}
+.partner-text strong{color:var(--accent2)}
+.partner-btn{background:linear-gradient(135deg,#f7c948,#e5b730);color:#0a0e1a;text-decoration:none;padding:11px 26px;border-radius:10px;font-weight:700;font-size:.93rem;transition:.3s;white-space:nowrap;display:inline-block}
+.partner-btn:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(247,201,72,0.3)}
+.partner-banner{max-width:468px;width:100%;border-radius:8px;border:1px solid var(--border);display:block;margin:0 auto}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:1000;display:none;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(5px)}
+.modal-overlay.active{display:flex}
+.modal-box{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:30px;max-width:420px;width:100%;position:relative;animation:slideUp .28s ease}
+@keyframes slideUp{from{transform:translateY(28px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-close{position:absolute;top:14px;right:14px;background:none;border:none;color:var(--text-muted);font-size:1.15rem;cursor:pointer;line-height:1;padding:4px 7px;border-radius:6px;transition:.2s}
+.modal-close:hover{background:var(--card-bg);color:var(--text)}
+.help-box{text-align:center}
+.help-icon-big{font-size:2.4rem;margin-bottom:10px}
+.help-box h3{font-family:var(--font-head);font-size:1.1rem;margin-bottom:10px;color:var(--accent2)}
+.help-box p{color:var(--text-muted);line-height:1.85;font-size:.92rem;white-space:pre-line}
+.auth-box h2{font-family:var(--font-head);font-size:1.35rem;margin-bottom:3px}
+.auth-sub{color:var(--text-muted);font-size:.83rem;margin-bottom:18px}
+.auth-switch{text-align:center;color:var(--text-muted);font-size:.86rem;margin-top:13px}
+.auth-switch span{color:var(--accent);cursor:pointer;font-weight:600}
+.auth-switch span:hover{text-decoration:underline}
+.success-box{text-align:center}
+.success-anim{font-size:3rem;margin-bottom:10px;animation:bounce .45s ease}
+@keyframes bounce{0%{transform:scale(0)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.success-box h2{font-family:var(--font-head);font-size:1.35rem;margin-bottom:10px}
+.success-box p{color:var(--text-muted);margin-bottom:18px;font-size:.92rem;line-height:1.7}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:20px;z-index:9999;background:var(--bg2);border:1px solid var(--border);padding:13px 18px;border-radius:12px;font-size:.88rem;box-shadow:0 8px 28px rgba(0,0,0,0.4);transform:translateY(80px);opacity:0;transition:.3s;pointer-events:none;max-width:290px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:var(--accent);color:var(--accent)}
+.toast.error{border-color:var(--danger);color:var(--danger)}
+
+/* FOOTER */
+.footer{position:relative;z-index:1;background:var(--bg2);border-top:1px solid var(--border);padding:38px 20px;text-align:center}
+.footer-logo{font-family:var(--font-head);font-size:1.35rem;font-weight:800;color:var(--accent);margin-bottom:10px}
+.footer p{color:var(--text-muted);font-size:.88rem;line-height:2}
+.footer-rate{display:inline-block;background:rgba(0,212,170,0.08);border:1px solid rgba(0,212,170,0.2);color:var(--accent);padding:5px 16px;border-radius:100px;font-size:.83rem;margin-top:12px}
+
+/* RESPONSIVE */
+@media(max-width:680px){
+  .exchange-layout{grid-template-columns:1fr}
+  .ltc-address-box{position:static}
+  .navbar{padding:11px 14px}
+  .logo{font-size:1.2rem}
+  .hero{padding:50px 14px 38px}
+  .rate-card-row{gap:10px}
+  .rate-card{padding:12px 14px;min-width:120px}
+  .exchange-section,.tutorial-section,.about-section{padding:36px 14px}
+  .partner-inner{flex-direction:column}
+  .hw-arrow{display:none}
+  .steps-row{gap:14px}
+}
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="logo">⚡ SwiftExchange<span>BD</span></div>
+  <div class="nav-right">
+    <div class="status-badge">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">Loading...</span>
+    </div>
+    <button class="btn-outline" id="loginBtn" onclick="openModal('loginModal')">লগইন</button>
+    <button class="btn-primary" id="signupBtn" onclick="openModal('signupModal')">Sign Up</button>
+  </div>
+</nav>
+
+<!-- USER BAR -->
+<div class="user-bar" id="userBar" style="display:none">
+  <span id="userGreet"></span>
+  <button class="btn-outline-sm" onclick="logoutUser()">লগআউট</button>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">🔐 Secure · Fast · Trusted</div>
+  <h1>Dollar <span class="accent">Sell</span> করুন<br/>সহজেই বাংলাদেশে</h1>
+  <p class="hero-sub">শুধুমাত্র LTC (Litecoin) গ্রহণযোগ্য · বিকাশে পেমেন্ট পাবেন</p>
+  <div class="rate-card-row">
+    <div class="rate-card"><div class="rate-label">আজকের রেট</div><div class="rate-val">$1 = ১১৫ টাকা</div></div>
+    <div class="rate-card highlight"><div class="rate-label">সীমা</div><div class="rate-val">$0.20 – $0.40</div></div>
+    <div class="rate-card"><div class="rate-label">পেমেন্ট</div><div class="rate-val">📱 বিকাশ</div></div>
+  </div>
+  <button class="btn-hero" onclick="document.getElementById('exchangeSection').scrollIntoView({behavior:'smooth'})">এখনই Sell করুন ↓</button>
+</section>
+
+<!-- HOURS BANNER -->
+<div class="hours-banner" id="hoursBanner">
+  <div class="hours-inner">
+    <span>🕙</span>
+    <span id="hoursText">Loading...</span>
+    <span class="live-clock" id="liveClock"></span>
+  </div>
+</div>
+
+<!-- ABOUT SECTION -->
+<section class="about-section">
+  <div class="section-title">
+    <h2>🏪 আমাদের সম্পর্কে</h2>
+    <p>SwiftExchangeBD কী এবং কীভাবে কাজ করে?</p>
+  </div>
+  <div class="about-grid">
+    <div class="about-card"><div class="about-icon">⚡</div><h3>দ্রুত ও নিরাপদ</h3><p>আমরা দ্রুততম সময়ে আপনার LTC coin গ্রহণ করে বিকাশে টাকা পাঠিয়ে দিই। রাত ১০–১১ PM-এ submit করলে <strong>তাৎক্ষণিক</strong> পেমেন্ট পাবেন।</p></div>
+    <div class="about-card"><div class="about-icon">💱</div><h3>সেরা রেটে Exchange</h3><p>আমরা <strong>$1 = ১১৫ টাকা</strong> রেটে LTC sell করার সুযোগ দিই। শুধুমাত্র $0.20 থেকে $0.40 পর্যন্ত sell করা যাবে।</p></div>
+    <div class="about-card"><div class="about-icon">📱</div><h3>বিকাশে পেমেন্ট</h3><p>সব পেমেন্ট সরাসরি আপনার <strong>বিকাশ নম্বরে</strong> পাঠানো হয়। কোনো ব্যাংক account বা card লাগবে না।</p></div>
+    <div class="about-card"><div class="about-icon">🕙</div><h3>Exchange সময়</h3><p>প্রতিদিন <strong>রাত ১০:০০ PM – ১১:০০ PM</strong> খোলা থাকে। এর বাইরে submit করলে সর্বোচ্চ ২৪ ঘন্টার মধ্যে পেমেন্ট পাবেন।</p></div>
+    <div class="about-card"><div class="about-icon">🔐</div><h3>বিশ্বস্ত সেবা</h3><p>আমরা সকল transaction সংরক্ষণ করি এবং প্রতিটি অর্ডার যত্নসহকারে প্রক্রিয়া করি। আপনার তথ্য সম্পূর্ণ নিরাপদ।</p></div>
+    <div class="about-card"><div class="about-icon">🆓</div><h3>বিনামূল্যে Account</h3><p>আমাদের platform-এ সম্পূর্ণ <strong>বিনামূল্যে</strong> account খুলুন। কোনো charge বা hidden fee নেই।</p></div>
+  </div>
+  <div class="how-it-works">
+    <h3>⚙️ কীভাবে কাজ করে?</h3>
+    <div class="steps-row">
+      <div class="hw-step"><div class="hw-num">১</div><div class="hw-text">আমাদের LTC address কপি করুন</div></div>
+      <div class="hw-arrow">→</div>
+      <div class="hw-step"><div class="hw-num">২</div><div class="hw-text">Trust Wallet থেকে LTC পাঠান</div></div>
+      <div class="hw-arrow">→</div>
+      <div class="hw-step"><div class="hw-num">৩</div><div class="hw-text">নিচের Form পূরণ করুন</div></div>
+      <div class="hw-arrow">→</div>
+      <div class="hw-step"><div class="hw-num">৪</div><div class="hw-text">বিকাশে টাকা পেয়ে যান!</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- EXCHANGE SECTION -->
+<section class="exchange-section" id="exchangeSection">
+  <div class="section-title">
+    <h2>💱 Dollar Sell করুন</h2>
+    <p>নিচের ফর্মটি সঠিকভাবে পূরণ করুন</p>
+  </div>
+  <div class="exchange-layout">
+
+    <!-- LTC ADDRESS BOX -->
+    <div class="ltc-address-box">
+      <div class="ltc-badge">আমাদের LTC Address</div>
+      <div class="ltc-addr" id="ltcAddrDisplay">LYxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</div>
+      <button class="copy-btn" onclick="copyLTC()">📋 Address কপি করুন</button>
+      <div class="ltc-steps">
+        <div class="step"><span class="step-num">১</span>উপরের address কপি করুন</div>
+        <div class="step"><span class="step-num">২</span>Trust Wallet → Send LTC</div>
+        <div class="step"><span class="step-num">৩</span>পাঠানোর পর নিচের ফর্ম পূরণ করুন</div>
+      </div>
+      <div class="ltc-note">⚠️ শুধুমাত্র <strong>LTC (Litecoin)</strong> পাঠান। অন্য coin পাঠালে ফেরত দেওয়া সম্ভব নয়!</div>
+    </div>
+
+    <!-- FORM -->
+    <form class="exchange-form" id="exchangeForm" onsubmit="submitForm(event)">
+
+      <div class="form-group">
+        <label>Amount (USD) <i class="help-icon" onclick="showHelp('amount')">?</i></label>
+        <input type="number" id="amount" step="0.01" min="0.20" max="0.40" placeholder="$0.20 থেকে $0.40 লিখুন" required oninput="calcTaka()"/>
+        <div class="taka-preview" id="takaPreview"></div>
+        <div class="error-msg" id="amountError"></div>
+      </div>
+
+      <div class="form-group">
+        <label>আপনার বিকাশ নম্বর <i class="help-icon" onclick="showHelp('bkash')">?</i></label>
+        <input type="tel" id="bkashNum" placeholder="01XXXXXXXXX" required maxlength="11"/>
+        <div class="error-msg" id="bkashError"></div>
+      </div>
+
+      <div class="form-group">
+        <label>আপনার LTC Receive Address <i class="help-icon" onclick="showHelp('ltcReceive')">?</i></label>
+        <input type="text" id="ltcReceive" placeholder="আপনার LTC wallet address লিখুন"/>
+        <div class="error-msg" id="ltcError"></div>
+      </div>
+
+      <div class="form-group">
+        <label>Transaction Screenshot <i class="help-icon" onclick="showHelp('screenshot')">?</i></label>
+        <div class="upload-area" id="uploadArea" onclick="document.getElementById('screenshotFile').click()" ondragover="event.preventDefault()" ondrop="handleDrop(event)">
+          <input type="file" id="screenshotFile" accept="image/*" style="display:none" onchange="handleFileUpload(event)"/>
+          <div class="upload-icon">📷</div>
+          <div class="upload-text">ক্লিক করুন বা ছবি drag করুন</div>
+          <div class="upload-sub">PNG, JPG সাপোর্টেড · max 5MB</div>
+        </div>
+        <div class="img-preview-wrap" id="imgPreviewWrap" style="display:none">
+          <img id="imgPreview" src="" alt="preview"/>
+          <button type="button" class="remove-img" onclick="removeImg()">✕ সরান</button>
+        </div>
+        <input type="hidden" id="screenshotUrl"/>
+        <div class="error-msg" id="screenshotError"></div>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">
+        <span id="submitText">✅ Submit করুন</span>
+        <span id="submitLoading" style="display:none">⏳ পাঠানো হচ্ছে...</span>
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- TUTORIAL -->
+<section class="tutorial-section">
+  <div class="section-title">
+    <h2>📹 Trust Wallet থেকে LTC কীভাবে পাঠাবেন?</h2>
+    <p>নিচের ভিডিও গাইডটি অনুসরণ করুন</p>
+  </div>
+  <div class="video-wrap">
+    <iframe src="https://www.youtube.com/embed/YOUR_VIDEO_ID_HERE"
+            title="Trust Wallet LTC Send Tutorial"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
+  </div>
+  <p class="video-note" style="margin-top:12px">💡 ভিডিওতে Trust Wallet থেকে LTC পাঠানোর ধাপগুলো দেখানো হয়েছে। যেকোনো সমস্যায় যোগাযোগ করুন।</p>
+</section>
+
+<!-- PARTNER -->
+<section class="partner-section">
+  <div class="partner-inner">
+    <div class="partner-text">
+      <h3>$0.40-এর বেশি exchange করতে চান?</h3>
+      <p>আমাদের partner ExchangerNet-এ যান — রেট <strong>$1 = ১২০ টাকা</strong></p>
+    </div>
+    <a href="https://exchangernet.com/?ref=28347" target="_blank" class="partner-btn">ExchangerNet-এ যান →</a>
+  </div>
+  <a href="https://exchangernet.com/?ref=28347" target="_blank">
+    <img title="Start to Exchange Now!" alt="Exchangernet"
+         src="https://exchangernet.com/assets/images/exchangernet.gif"
+         onerror="this.style.display='none'"
+         class="partner-banner"/>
+  </a>
+</section>
+
+<!-- ===== MODALS ===== -->
+
+<!-- HELP MODAL -->
+<div class="modal-overlay" id="helpModal" onclick="closeModalOutside(event,'helpModal')">
+  <div class="modal-box help-box">
+    <button class="modal-close" onclick="closeModal('helpModal')">✕</button>
+    <div class="help-icon-big" id="helpIcon">❓</div>
+    <h3 id="helpTitle">সাহায্য</h3>
+    <p id="helpBody"></p>
+  </div>
+</div>
+
+<!-- SIGNUP MODAL -->
+<div class="modal-overlay" id="signupModal" onclick="closeModalOutside(event,'signupModal')">
+  <div class="modal-box auth-box">
+    <button class="modal-close" onclick="closeModal('signupModal')">✕</button>
+    <h2>🆕 নতুন Account খুলুন</h2>
+    <p class="auth-sub">সম্পূর্ণ বিনামূল্যে · কোনো card লাগবে না</p>
+    <form onsubmit="signupUser(event)">
+      <div class="form-group"><label>পূর্ণ নাম</label><input type="text" id="signupName" placeholder="আপনার নাম" required/></div>
+      <div class="form-group"><label>মোবাইল নম্বর</label><input type="tel" id="signupPhone" placeholder="01XXXXXXXXX" required maxlength="11"/></div>
+      <div class="form-group"><label>পাসওয়ার্ড</label><input type="password" id="signupPass" placeholder="কমপক্ষে ৬ অক্ষর" required minlength="6"/></div>
+      <button type="submit" class="btn-submit">✅ Account খুলুন</button>
+      <p class="auth-switch">ইতিমধ্যে account আছে? <span onclick="switchModal('signupModal','loginModal')">লগইন করুন</span></p>
+    </form>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="loginModal" onclick="closeModalOutside(event,'loginModal')">
+  <div class="modal-box auth-box">
+    <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
+    <h2>🔑 লগইন করুন</h2>
+    <form onsubmit="loginUser(event)">
+      <div class="form-group"><label>মোবাইল নম্বর</label><input type="tel" id="loginPhone" placeholder="01XXXXXXXXX" required/></div>
+      <div class="form-group"><label>পাসওয়ার্ড</label><input type="password" id="loginPass" placeholder="আপনার পাসওয়ার্ড" required/></div>
+      <button type="submit" class="btn-submit">🔑 লগইন করুন</button>
+      <p class="auth-switch">Account নেই? <span onclick="switchModal('loginModal','signupModal')">Sign Up করুন</span></p>
+    </form>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal-box success-box">
+    <div class="success-anim">✅</div>
+    <h2>সফলভাবে Submit হয়েছে!</h2>
+    <p id="successMsg"></p>
+    <button class="btn-primary" onclick="closeModal('successModal');resetForm()">ঠিক আছে</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-logo">⚡ SwiftExchangeBD</div>
+  <p>শুধুমাত্র LTC গ্রহণ করা হয় · বিকাশে পেমেন্ট দেওয়া হয়</p>
+  <p>Exchange সময়: রাত <strong>১০:০০ PM – ১১:০০ PM</strong></p>
+  <div class="footer-rate">রেট: $1 = ১১৫ টাকা</div>
+</footer>
+
+<script>
+// ==============================
+// CONFIG — এখানে আপনার তথ্য দিন
+// ==============================
+const LTC_ADDRESS = "LYxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"; // আপনার LTC address
+const IMGBB_KEY   = "YOUR_IMGBB_API_KEY";  // https://api.imgbb.com থেকে নিন
+const RATE        = 115;
+const MIN_USD     = 0.20;
+const MAX_USD     = 0.40;
+const OPEN_HOUR   = 22; // 10 PM (24h)
+const CLOSE_HOUR  = 23; // 11 PM
+
+// ---- PARTICLES ----
+(function(){
+  const c = document.getElementById('particles');
+  for(let i=0;i<28;i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `left:${Math.random()*100}%;animation-duration:${6+Math.random()*10}s;animation-delay:${Math.random()*8}s;opacity:0`;
+    c.appendChild(p);
+  }
+})();
+
+// ---- LTC ADDRESS ----
+document.getElementById('ltcAddrDisplay').textContent = LTC_ADDRESS;
+
+function copyLTC(){
+  navigator.clipboard.writeText(LTC_ADDRESS)
+    .then(()=>showToast('✅ LTC Address কপি হয়েছে!','success'))
+    .catch(()=>{
+      // fallback
+      const ta = document.createElement('textarea');
+      ta.value = LTC_ADDRESS;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('✅ কপি হয়েছে!','success');
+    });
+}
+
+// ---- BD TIME & STATUS ----
+function getBDTime(){
+  return new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Dhaka'}));
+}
+
+function updateStatus(){
+  const bd = getBDTime();
+  const h = bd.getHours(), m = bd.getMinutes(), s = bd.getSeconds();
+  const dot = document.getElementById('statusDot');
+  const txt = document.getElementById('statusText');
+  const banner = document.getElementById('hoursBanner');
+  const hoursText = document.getElementById('hoursText');
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 || 12;
+  const timeStr = `${String(h12).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')} ${ampm}`;
+  document.getElementById('liveClock').textContent = timeStr;
+
+  if(h === OPEN_HOUR){
+    dot.className='dot open'; txt.textContent='এখন Open';
+    banner.className='hours-banner open-state';
+    hoursText.textContent='✅ Exchange এখন চলছে! এখন submit করলে তাৎক্ষণিক পেমেন্ট পাবেন।';
+  } else if(h === OPEN_HOUR-1 && m >= 50){
+    dot.className='dot soon'; txt.textContent='শীঘ্রই খুলবে';
+    banner.className='hours-banner soon-state';
+    hoursText.textContent=`⏳ ${60-m} মিনিটের মধ্যে Exchange খুলবে! রাত ১০:০০ PM থেকে।`;
+  } else {
+    dot.className='dot closed'; txt.textContent='এখন Closed';
+    banner.className='hours-banner closed-state';
+    hoursText.textContent='⛔ Exchange এখন বন্ধ। রাত ১০:০০ PM-এ খুলবে। এখন submit করলে ২৪ ঘন্টার মধ্যে পেমেন্ট পাবেন।';
+  }
+}
+updateStatus();
+setInterval(updateStatus, 1000);
+
+// ---- CALC TAKA ----
+function calcTaka(){
+  const v = parseFloat(document.getElementById('amount').value);
+  const prev = document.getElementById('takaPreview');
+  const err = document.getElementById('amountError');
+  if(!v||isNaN(v)){prev.textContent='';err.textContent='';return;}
+  if(v < MIN_USD){err.textContent=`সর্বনিম্ন $${MIN_USD} দিতে হবে`;prev.textContent='';return;}
+  if(v > MAX_USD){err.textContent=`সর্বোচ্চ $${MAX_USD}। বেশি হলে ExchangerNet ব্যবহার করুন।`;prev.textContent='';return;}
+  err.textContent='';
+  prev.textContent=`= ৳${Math.round(v*RATE)} টাকা পাবেন`;
+}
+
+// ---- FILE UPLOAD ----
+let uploadedUrl = '';
+
+function handleDrop(e){
+  e.preventDefault();
+  const f = e.dataTransfer.files[0];
+  if(f) processFile(f);
+}
+
+function handleFileUpload(e){
+  const f = e.target.files[0];
+  if(f) processFile(f);
+}
+
+function processFile(file){
+  if(file.size > 5*1024*1024){showToast('ছবির size সর্বোচ্চ 5MB','error');return;}
+  const reader = new FileReader();
+  reader.onload = ev => {
+    document.getElementById('imgPreview').src = ev.target.result;
+    document.getElementById('imgPreviewWrap').style.display='block';
+    document.getElementById('uploadArea').style.display='none';
+    document.getElementById('screenshotError').textContent='';
+  };
+  reader.readAsDataURL(file);
+
+  // Upload to ImgBB
+  const fd = new FormData();
+  fd.append('image', file);
+  showToast('ছবি upload হচ্ছে...','');
+  fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_KEY}`,{method:'POST',body:fd})
+    .then(r=>r.json())
+    .then(d=>{
+      if(d.success){
+        uploadedUrl = d.data.url;
+        document.getElementById('screenshotUrl').value = uploadedUrl;
+        showToast('✅ ছবি upload সফল!','success');
+      } else {
+        uploadedUrl='local_preview';
+        document.getElementById('screenshotUrl').value='local_preview';
+      }
+    })
+    .catch(()=>{
+      uploadedUrl='local_preview';
+      document.getElementById('screenshotUrl').value='local_preview';
+    });
+}
+
+function removeImg(){
+  document.getElementById('imgPreview').src='';
+  document.getElementById('imgPreviewWrap').style.display='none';
+  document.getElementById('uploadArea').style.display='block';
+  document.getElementById('screenshotFile').value='';
+  document.getElementById('screenshotUrl').value='';
+  uploadedUrl='';
+}
+
+// ---- FORM SUBMIT ----
+function submitForm(e){
+  e.preventDefault();
+  let valid = true;
+  const amount = parseFloat(document.getElementById('amount').value);
+  const bkash  = document.getElementById('bkashNum').value.trim();
+  const ltcRec = document.getElementById('ltcReceive').value.trim();
+  const scrUrl = document.getElementById('screenshotUrl').value;
+
+  if(!amount||amount<MIN_USD||amount>MAX_USD){
+    document.getElementById('amountError').textContent=`$${MIN_USD} থেকে $${MAX_USD} এর মধ্যে দিন`;
+    valid=false;
+  } else document.getElementById('amountError').textContent='';
+
+  if(!/^01[0-9]{9}$/.test(bkash)){
+    document.getElementById('bkashError').textContent='সঠিক বিকাশ নম্বর দিন (১১ সংখ্যা)';
+    valid=false;
+  } else document.getElementById('bkashError').textContent='';
+
+  if(ltcRec.length < 20){
+    document.getElementById('ltcError').textContent='সঠিক LTC address দিন';
+    valid=false;
+  } else document.getElementById('ltcError').textContent='';
+
+  if(!scrUrl){
+    document.getElementById('screenshotError').textContent='Transaction screenshot আবশ্যক';
+    valid=false;
+  } else document.getElementById('screenshotError').textContent='';
+
+  if(!valid) return;
+
+  const bd = getBDTime();
+  const isOpen = bd.getHours() === OPEN_HOUR;
+  const taka = Math.round(amount * RATE);
+
+  document.getElementById('submitText').style.display='none';
+  document.getElementById('submitLoading').style.display='inline';
+  document.getElementById('submitBtn').disabled=true;
+
+  // Save order
+  const order = {id:Date.now(),amount,bkash,ltcRec,screenshotUrl:scrUrl,taka,status:'pending',submittedAt:new Date().toISOString()};
+  const orders = JSON.parse(localStorage.getItem('swiftOrders')||'[]');
+  orders.push(order);
+  localStorage.setItem('swiftOrders',JSON.stringify(orders));
+
+  setTimeout(()=>{
+    document.getElementById('submitText').style.display='inline';
+    document.getElementById('submitLoading').style.display='none';
+    document.getElementById('submitBtn').disabled=false;
+    document.getElementById('successMsg').textContent = isOpen
+      ? `আপনার $${amount} (= ৳${taka}) অর্ডার পাওয়া গেছে। অল্প সময়ের মধ্যে ${bkash} নম্বরে বিকাশ পেমেন্ট পাবেন।`
+      : `আপনার $${amount} (= ৳${taka}) অর্ডার পাওয়া গেছে। Exchange বন্ধ থাকায় পরবর্তী ২৪ ঘন্টার মধ্যে ${bkash} নম্বরে পেমেন্ট পাবেন।`;
+    openModal('successModal');
+  }, 1600);
+}
+
+function resetForm(){
+  document.getElementById('exchangeForm').reset();
+  document.getElementById('takaPreview').textContent='';
+  removeImg();
+  ['amountError','bkashError','ltcError','screenshotError'].forEach(id=>document.getElementById(id).textContent='');
+}
+
+// ---- HELP DATA ----
+const helpData = {
+  amount:{icon:'💵',title:'Amount কী?',body:'আপনি কত ডলার sell করতে চান তা লিখুন।\n\nসর্বনিম্ন: $0.20\nসর্বোচ্চ: $0.40\n\nউদাহরণ: 0.25 লিখলে = ৳29 টাকা পাবেন।\n\n$0.40-এর বেশি sell করতে ExchangerNet ব্যবহার করুন।'},
+  bkash:{icon:'📱',title:'বিকাশ নম্বর কোনটি?',body:'আপনার বিকাশ মোবাইল নম্বর দিন।\nএই নম্বরেই আপনার টাকা পাঠানো হবে।\n\nউদাহরণ: 01712345678\n\n⚠️ সঠিক নম্বর না দিলে টাকা হারিয়ে যেতে পারে!'},
+  ltcReceive:{icon:'🔗',title:'LTC Receive Address কী?',body:'এটি আপনার নিজের Trust Wallet বা অন্য LTC wallet-এর address।\n\nTrust Wallet → Litecoin → Receive → Address কপি করুন।\n\nএটি দিয়ে আমরা আপনার পেমেন্ট verify করি।'},
+  screenshot:{icon:'📸',title:'Screenshot কীভাবে নেবেন?',body:'আমাদের LTC address-এ coin পাঠানোর পর Trust Wallet থেকে transaction সম্পন্ন হওয়ার confirmation screenshot নিন।\n\nTrust Wallet → Transaction History → সেই transaction-এ ক্লিক করুন → Screenshot নিন।'}
+};
+
+function showHelp(key){
+  const d = helpData[key];
+  document.getElementById('helpIcon').textContent = d.icon;
+  document.getElementById('helpTitle').textContent = d.title;
+  document.getElementById('helpBody').textContent = d.body;
+  openModal('helpModal');
+}
+
+// ---- AUTH ----
+function signupUser(e){
+  e.preventDefault();
+  const name  = document.getElementById('signupName').value.trim();
+  const phone = document.getElementById('signupPhone').value.trim();
+  const pass  = document.getElementById('signupPass').value;
+  if(!/^01[0-9]{9}$/.test(phone)){showToast('সঠিক মোবাইল নম্বর দিন','error');return;}
+  const users = JSON.parse(localStorage.getItem('swiftUsers')||'{}');
+  if(users[phone]){showToast('এই নম্বরে ইতিমধ্যে account আছে','error');return;}
+  users[phone]={name,phone,pass};
+  localStorage.setItem('swiftUsers',JSON.stringify(users));
+  const user={name,phone};
+  localStorage.setItem('swiftCurrentUser',JSON.stringify(user));
+  closeModal('signupModal');
+  showUserBar(user);
+  showToast(`✅ স্বাগতম ${name}! Account তৈরি হয়েছে।`,'success');
+}
+
+function loginUser(e){
+  e.preventDefault();
+  const phone = document.getElementById('loginPhone').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  const users = JSON.parse(localStorage.getItem('swiftUsers')||'{}');
+  if(!users[phone]||users[phone].pass!==pass){showToast('নম্বর বা পাসওয়ার্ড ভুল','error');return;}
+  const user = users[phone];
+  localStorage.setItem('swiftCurrentUser',JSON.stringify({name:user.name,phone}));
+  closeModal('loginModal');
+  showUserBar(user);
+  showToast(`✅ স্বাগতম ${user.name}!`,'success');
+}
+
+function showUserBar(user){
+  document.getElementById('userBar').style.display='flex';
+  document.getElementById('userGreet').textContent=`👋 স্বাগতম, ${user.name} (${user.phone})`;
+  document.getElementById('loginBtn').style.display='none';
+  document.getElementById('signupBtn').style.display='none';
+}
+
+function logoutUser(){
+  localStorage.removeItem('swiftCurrentUser');
+  document.getElementById('userBar').style.display='none';
+  document.getElementById('loginBtn').style.display='';
+  document.getElementById('signupBtn').style.display='';
+  showToast('লগআউট সফল','success');
+}
+
+// auto-login
+(function(){
+  const u = localStorage.getItem('swiftCurrentUser');
+  if(u) showUserBar(JSON.parse(u));
+})();
+
+// ---- MODALS ----
+function openModal(id){document.getElementById(id).classList.add('active')}
+function closeModal(id){document.getElementById(id).classList.remove('active')}
+function closeModalOutside(e,id){if(e.target.id===id)closeModal(id)}
+function switchModal(from,to){closeModal(from);setTimeout(()=>openModal(to),120)}
+
+// ---- TOAST ----
+let toastTimer;
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast show '+type;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.className='toast',3200);
+}
+
+// ---- ESC key ----
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    ['helpModal','signupModal','loginModal','successModal'].forEach(closeModal);
+  }
+});
+</script>
+</body>
+</html>
